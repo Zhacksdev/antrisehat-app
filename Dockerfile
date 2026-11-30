@@ -42,8 +42,9 @@ RUN composer install --no-scripts --no-autoloader --prefer-dist --no-interaction
 COPY . .
 RUN composer dump-autoload --optimize \
     && cp .env.example .env \
-    && php artisan key:generate --force \
-    && php artisan test
+    && php artisan key:generate --force
+
+CMD ["php", "artisan", "test", "--log-junit", "/tmp/junit.xml"]
 
 # ---------------------------------------------------------------------------
 FROM deps AS production

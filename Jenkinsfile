@@ -34,10 +34,30 @@ pipeline {
 
         // STAGE 2: TEST
         stage('Test') {
-            steps {
-                sh 'docker build --target test -t $IMAGE:test .'
-            }
+    steps {
+        sh '''
+            rm -f junit.xml
+
+            docker build --target test -t "$IMAGE:test" .
+
+            TEST_CONTAINER=$(docker create "$IMAGE:test")
+
+            TEST_EXIT=0
+            docker start -a "$TEST_CONTAINER" || TEST_EXIT=$?
+
+            docker cp "$TEST_CONTAINER:/tmp/junit.xml" junit.xml || true
+            docker rm -f "$TEST_CONTAINER"
+
+            exit "$TEST_EXIT"
+        '''
+    }
+
+    post {
+        always {
+            junit 'junit.xml'
         }
+    }
+}
 
         // STAGE 3: BUILD IMAGE
         stage('Build Image') {
