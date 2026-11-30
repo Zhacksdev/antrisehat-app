@@ -33,31 +33,37 @@ pipeline {
         }
 
         // STAGE 2: TEST
-        stage('Test') {
-    steps {
-        sh '''
-            rm -f junit.xml
+            stage('Test') {
+            steps {
+                sh '''
+                    rm -f junit.xml
+                    docker build --target test-runner -t "$IMAGE:test" .
 
-            docker build --target test -t "$IMAGE:test" .
+                    TEST_CONTAINER=$(docker create "$IMAGE:test")
+                    trap 'docker rm -f "$TEST_CONTAINER"' EXIT
 
-            TEST_CONTAINER=$(docker create "$IMAGE:test")
+                    TEST_EXIT=0
+                    docker start -a "$TEST_CONTAINER" || TEST_EXIT=$?
 
-            TEST_EXIT=0
-            docker start -a "$TEST_CONTAINER" || TEST_EXIT=$?
+                    CONTAINER_EXIT=$(docker inspect --format '{{.State.ExitCode}}' "$TEST_CONTAINER")
+                    docker cp "$TEST_CONTAINER:/tmp/junit.xml" junit.xml
 
-            docker cp "$TEST_CONTAINER:/tmp/junit.xml" junit.xml || true
-            docker rm -f "$TEST_CONTAINER"
+                    if [ "$CONTAINER_EXIT" != "0" ]; then
+                        exit "$CONTAINER_EXIT"
+                    fi
 
-            exit "$TEST_EXIT"
-        '''
-    }
-
-    post {
-        always {
-            junit 'junit.xml'
+                    exit "$TEST_EXIT"
+                '''
+            }
+            post {
+                always {
+                    junit 'junit.xml'
+                }
+                cleanup {
+                    sh 'rm -f junit.xml'
+                }
+            }
         }
-    }
-}
 
         // STAGE 3: BUILD IMAGE
         stage('Build Image') {
