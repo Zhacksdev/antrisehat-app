@@ -8,10 +8,10 @@ pipeline {
         buildDiscarder(logRotator(numToKeepStr: '15'))
         timeout(time: 30, unit: 'MINUTES')
     }
-
+    
     triggers {
         githubPush()
-        cron('H 1 * * *')
+        cron('TZ=Asia/Jakarta\nH 1 * * *')
     }
 
     environment {
