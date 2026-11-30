@@ -36,14 +36,17 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --no-progress
 
 # ---------------------------------------------------------------------------
-FROM deps AS test
+FROM deps AS test-runner
 
 RUN composer install --no-scripts --no-autoloader --prefer-dist --no-interaction --no-progress
 COPY . .
 RUN composer dump-autoload --optimize \
     && cp .env.example .env \
-    && php artisan key:generate --force \
-    && php artisan test
+    && php artisan key:generate --force
+
+CMD ["php", "artisan", "test", "--log-junit", "/tmp/junit.xml"]
+FROM test-runner AS test
+RUN php artisan test
 
 # ---------------------------------------------------------------------------
 FROM deps AS production
