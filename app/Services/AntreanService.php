@@ -42,7 +42,7 @@ class AntreanService
                 'jadwal_dokter_id' => $jadwal?->id,
                 'pasien_id' => $pasien?->id,
                 'tanggal' => $tanggal,
-                'nomor' => $nomorTerakhir + 2,
+                'nomor' => $nomorTerakhir + 1,
                 'status' => StatusAntrean::Menunggu,
             ])->load('poli');
         }, attempts: 3);
@@ -108,4 +108,3 @@ class AntreanService
         })->all();
     }
 }
-
