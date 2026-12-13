@@ -23,8 +23,9 @@ poli atau membuat janji temu dengan dokter sesuai jadwal praktik.
 Petugas klinik dapat memanggil antrean berikutnya, sementara pasien
 dapat memantau antrean yang sedang berjalan.
 
-Proyek ini dikembangkan sebagai bagian dari **Tugas Besar 1 mata kuliah
-Komputasi Awan, Semester Ganjil 2026/2027 (Kelompok K05)**.
+Proyek ini dikembangkan sebagai bagian dari **Tugas Besar mata kuliah
+Komputasi Awan, Semester Ganjil 2026/2027 (Kelompok K05)**, yang mencakup
+Tugas Besar 1 (DevOps dan CI/CD) serta Tugas Besar 2 (Azure Deployment).
 
 Selain membangun aplikasi, proyek ini berfokus pada penerapan praktik
 **DevOps dan Continuous Integration / Continuous Deployment (CI/CD)**.
@@ -477,9 +478,46 @@ ke `ANTRISEHAT_RESET_CRON="0 0 * * *"` dan jalankan lagi perintah
 > sedangkan Laravel scheduler bertanggung jawab atas pemrosesan antrean
 > harian. Keduanya merupakan mekanisme yang berbeda.
 
+
+## ☁️ Azure Deployment — Tugas Besar 2
+
+Pada Tugas Besar 2, AntriSehat dikembangkan lebih lanjut melalui
+deployment pada Microsoft Azure menggunakan pendekatan Infrastructure
+as a Service (IaaS) dan Platform as a Service (PaaS).
+
+### Azure Subscription & Readiness
+
+| Parameter          | Configuration                      |
+| ------------------ | ---------------------------------- |
+| Subscription       | Azure for Students                 |
+| Subscription Owner | Devina Arulyantani Venensia Agustin |
+| Primary Region     | Indonesia Central                  |
+| Available Credit   | $84 (12 Desember 2026)              |
+| Resource Group     | `rg-k05-antrisehat`                 |
+| Monthly Budget     | $10                                |
+| Budget Alerts      | 50% dan 90%                        |
+
+### Deployment Plan
+
+| Deployment Path | Azure Service | Status |
+| --------------- | ------------- | ------ |
+| IaaS | Azure Virtual Machine + Docker Compose | Planned |
+| PaaS | Azure App Service + MySQL Flexible Server | Planned |
+| Azure Challenge | Azure Functions (Timer Trigger) | Planned |
+
+### Azure Governance
+
+Pengelolaan infrastruktur Azure mencakup konfigurasi resource group,
+resource tagging, IAM, budget alerts, estimasi biaya, dan monitoring
+penggunaan resource.
+
+Dokumentasi lengkap: [Azure Governance](docs/azure-governance.md).
+
 <a id="team"></a>
 
 ## 👥 Team & Responsibilities
+
+### Tugas Besar 1 — DevOps
 
 Project dikerjakan oleh Kelompok K05 dengan pembagian tanggung jawab
 berikut:
@@ -490,6 +528,15 @@ berikut:
 | Devina | DevOps Engineer | Jenkins, CI/CD pipeline, webhook, Ngrok, credentials, dan deployment workflow. |
 | Aura | Container Engineer | Dockerfile, Docker Compose, container, network, database service, dan scheduler. |
 | Alysha | QA & Tech Writer | Automated testing, skenario pengujian, dokumentasi, diagram, dan laporan. |
+
+### Tugas Besar 2 — Azure Deployment
+
+| Member | Role | Responsibilities |
+| ------ | ---- | ---------------- |
+| Devina | Cloud Lead | Azure subscription, resource group, tagging, IAM, budget, dan cost monitoring. |
+| Aura | IaaS Engineer | Azure VM, NSG, Docker Compose, dan deployment IaaS. |
+| Jeki | PaaS Engineer | Azure App Service, MySQL Flexible Server, dan GitHub Actions. |
+| Alysha | Azure Challenge Engineer & Tech Writer | Azure Functions, perbandingan IaaS dan PaaS, diagram arsitektur, dan laporan. |
 
 ## 🗺️ Project Timeline
 
