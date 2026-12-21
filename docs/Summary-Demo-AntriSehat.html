@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Summary Demo AntriSehat</title>
+<style>
+@page{size:A4;margin:17mm 16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#172033;font-size:10.5pt;line-height:1.42}h1{color:#087f5b;font-size:23pt;margin:0 0 3px}h2{color:#087f5b;font-size:14pt;margin:17px 0 6px;border-bottom:1px solid #b7e4d5;padding-bottom:3px}p{margin:5px 0}.sub,.footer{color:#506176}.sub{margin:0 0 13px}.footer{font-size:8.5pt;margin-top:17px}.box{background:#f1faf6;border-left:4px solid #087f5b;padding:9px 11px;margin:9px 0}.quote{font-style:italic}.flow{font-family:Consolas,monospace;font-size:8.8pt;background:#f5f7fa;border:1px solid #d9e0e8;padding:10px;white-space:pre-wrap;margin:7px 0}ul,ol{margin:4px 0 7px;padding-left:21px}li{margin:2px 0}table{width:100%;border-collapse:collapse;margin:7px 0;font-size:9.5pt}th{background:#087f5b;color:#fff;text-align:left}th,td{border:1px solid #cfd8dc;padding:6px;vertical-align:top}code{font-family:Consolas,monospace;font-size:8.8pt;background:#eef2f5;padding:1px 3px}.page-break{break-before:page}
+</style></head><body>
+<h1>Summary Demo — AntriSehat</h1><p class="sub">Panduan presentasi Tech Lead / Backend Developer · Kelompok K05</p>
+<h2>1. Pembukaan dan Peran</h2>
+<div class="box quote">“Saya berperan sebagai Tech Lead sekaligus Backend Developer. Tanggung jawab saya adalah merancang arsitektur aplikasi, membangun aturan bisnis utama, serta menjaga integrasi pekerjaan tim melalui branch, pull request, review, dan merge.”</div>
+<p>Tekankan bahwa peran Tech Lead bukan hanya membuat fitur, tetapi memastikan seluruh bagian sistem dapat digabungkan dengan aman dan tetap stabil.</p>
+<h2>2. Arsitektur AntriSehat</h2>
+<div class="flow">Pasien / Petugas → Browser → Laravel App (container app)
+                                  ├→ MySQL (container db)
+                                  └→ Scheduler (container scheduler)</div>
+<table><tr><th>Komponen</th><th>Fungsi</th></tr><tr><td>Laravel App</td><td>Melayani halaman dan endpoint antrean, janji temu, dokter, jadwal, serta <code>/health</code>.</td></tr><tr><td>MySQL</td><td>Menyimpan data poli, dokter, jadwal, pasien, antrean, dan janji temu.</td></tr><tr><td>Scheduler</td><td>Menjalankan <code>php artisan schedule:work</code> untuk proses rutin reset antrean.</td></tr></table>
+<p>Backend dipisahkan menjadi controller untuk menerima request dan service untuk aturan bisnis. Ini membuat kode lebih terstruktur dan mudah diuji.</p>
+<h2>3. Poin Backend yang Didemokan</h2>
+<ol><li><strong>Antrean berurutan:</strong> nomor dihitung per poli dan tanggal. Transaksi database, locking, dan unique constraint mencegah nomor ganda.</li><li><strong>Janji temu tervalidasi:</strong> sistem memastikan dokter praktik pada hari dan jam yang dipilih, slot tidak bentrok, dan kuota sesi belum penuh.</li><li><strong>Antrean berjalan:</strong> petugas memanggil nomor menunggu terkecil; nomor sebelumnya ditandai selesai.</li><li><strong>Health check:</strong> <code>GET /health</code> memeriksa aplikasi dan koneksi database.</li></ol>
+<h2>4. Integrasi dan Merge Tim</h2>
+<div class="box quote">“Setiap anggota mengerjakan bagian masing-masing pada branch terpisah. Perubahan masuk melalui pull request. Sebelum merge, saya memastikan perubahan tidak bertabrakan, aturan arsitektur konsisten, dan automated test tetap lulus.”</div>
+<table><tr><th>Divisi</th><th>Hubungannya dengan peran Tech Lead</th></tr><tr><td>Container Engineer</td><td>Mengemas aplikasi, database, dan scheduler agar environment konsisten.</td></tr><tr><td>DevOps Engineer</td><td>Mengotomatisasi validasi hingga deployment melalui Jenkins, Docker Hub, dan Docker Compose.</td></tr><tr><td>QA & Tech Writer</td><td>Memastikan aturan bisnis diuji dan dokumentasi sesuai implementasi.</td></tr></table>
+<div class="page-break"></div>
+<h1>CI/CD Jenkins dan Scheduler</h1><p class="sub">Dua otomasi dengan tanggung jawab berbeda</p>
+<h2>5. Skema Integrasi Jenkins</h2>
+<div class="flow">GitHub push / merge ─┐
+                     ├→ Jenkins → Checkout → Test → Build Image
+Jenkins cron malam ──┘                         → Push Docker Hub
+                                                  → Deploy Compose
+                                                  → Smoke test /health</div>
+<p>Jenkins menerima dua pemicu: <strong>GitHub webhook</strong> saat ada push/merge dan <strong>cron terjadwal</strong> untuk menjalankan pipeline malam hari.</p>
+<div class="box"><code>triggers { githubPush(); cron('TZ=Asia/Jakarta\nH 1 * * *') }</code><br>Huruf <code>H</code> membuat Jenkins memilih menit secara stabil agar job tidak menumpuk; job berjalan sekitar pukul 01.00 WIB.</div>
+<table><tr><th>Stage Jenkins</th><th>Tujuan</th></tr><tr><td>Checkout</td><td>Mengambil source code terbaru dari GitHub.</td></tr><tr><td>Test</td><td>Membangun image test dan menjalankan automated test Laravel. Jika gagal, pipeline berhenti.</td></tr><tr><td>Build Image</td><td>Membuat production image dengan tag nomor build dan <code>latest</code>.</td></tr><tr><td>Push Image</td><td>Mengirim image ke Docker Hub menggunakan credential Jenkins.</td></tr><tr><td>Deploy</td><td>Menarik image, menunggu database sehat, menjalankan migration, lalu menyalakan app dan scheduler.</td></tr><tr><td>Smoke Test</td><td>Mengakses <code>/health</code>; deploy berhasil bila respons HTTP 200.</td></tr></table>
+<h2>6. Scheduler Reset Antrean</h2>
+<p>Jangan tertukar: cron Jenkins menjalankan <em>pipeline</em>, sedangkan container scheduler menjalankan <em>proses bisnis aplikasi</em>.</p>
+<div class="flow">container scheduler
+   → php artisan schedule:work
+      → antrean:reset (default 00.00 WIB)
+         → MENUNGGU dari hari sebelumnya = KEDALUWARSA
+         → DIPANGGIL dari hari sebelumnya = SELESAI</div>
+<p>Untuk demo tanpa menunggu tengah malam, set sementara <code>ANTRISEHAT_RESET_CRON=* * * * *</code>, kemudian jalankan:</p>
+<div class="flow">docker compose up -d --pull never --force-recreate scheduler
+docker compose logs -f scheduler</div>
+<p>Log yang perlu ditunjukkan:</p><div class="flow">[antrean:reset] acuan=2026-12-01 kedaluwarsa=2 sesi_ditutup=1 total_diproses=3</div>
+<p>Setelah demo, kembalikan jadwal produksi: <code>ANTRISEHAT_RESET_CRON=0 0 * * *</code>.</p>
+<h2>7. Penutup Presentasi</h2>
+<div class="box quote">“Kontribusi saya bukan hanya membangun endpoint backend. Saya memastikan arsitektur, aturan bisnis, integrasi kode tim, dan proses delivery berjalan sebagai satu sistem yang stabil. Jenkins menjaga kualitas perubahan sebelum deploy, sedangkan scheduler menjaga konsistensi data antrean setiap hari.”</div>
+<p class="footer">AntriSehat — Better Queue, Better Care.</p>
+</body></html>

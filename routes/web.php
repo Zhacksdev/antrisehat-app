@@ -5,6 +5,7 @@ use App\Http\Controllers\DokterController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\JadwalDokterController;
 use App\Http\Controllers\JanjiTemuController;
+use App\Http\Controllers\ResetAntreanController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -30,14 +31,17 @@ Route::get('/', [AntreanController::class, 'index'])->name('antrean.index');
 
 // Antrean
 Route::post('/antrean', [AntreanController::class, 'store'])->name('antrean.store');
-Route::post('/antrean/panggil', [AntreanController::class, 'panggil'])->name('antrean.panggil');
+Route::post('/antrean/panggil', [AntreanController::class, 'panggil'])->middleware('auth.basic')->name('antrean.panggil');
 Route::get('/antrean/berjalan', [AntreanController::class, 'berjalan'])->name('antrean.berjalan');
+Route::post('/antrean/reset', ResetAntreanController::class)->name('antrean.reset');
 
 // Janji temu
 Route::get('/janji-temu', [JanjiTemuController::class, 'index'])->name('janji-temu.index');
 Route::post('/janji-temu', [JanjiTemuController::class, 'store'])->name('janji-temu.store');
 
-// CRUD dokter & jadwal praktik
-Route::resource('dokters', DokterController::class);
-Route::resource('jadwal-dokters', JadwalDokterController::class)
-    ->parameters(['jadwal-dokters' => 'jadwalDokter']);
+// CRUD dokter & jadwal praktik: khusus petugas, karena URL Azure publik.
+Route::middleware('auth.basic')->group(function () {
+    Route::resource('dokters', DokterController::class);
+    Route::resource('jadwal-dokters', JadwalDokterController::class)
+        ->parameters(['jadwal-dokters' => 'jadwalDokter']);
+});

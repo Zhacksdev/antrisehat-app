@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Dokter;
 use App\Models\Poli;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class DokterController extends Controller
 {
@@ -64,6 +65,11 @@ class DokterController extends Controller
 
     public function destroy(Request $request, Dokter $dokter)
     {
+        // FK janji_temus cascade: menghapus dokter akan ikut menghapus riwayat janji temu pasien.
+        if ($dokter->janjiTemus()->exists()) {
+            throw ValidationException::withMessages(['dokter' => 'Dokter masih punya janji temu, tidak bisa dihapus.']);
+        }
+
         $dokter->delete();
 
         if ($request->wantsJson()) {

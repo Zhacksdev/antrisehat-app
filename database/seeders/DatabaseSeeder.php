@@ -6,6 +6,7 @@ use App\Models\Dokter;
 use App\Models\JadwalDokter;
 use App\Models\Pasien;
 use App\Models\Poli;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
@@ -51,6 +52,14 @@ class DatabaseSeeder extends Seeder
             ['nama' => 'Putri Maharani', 'no_hp' => '081200000004'],
         ] as $pasien) {
             Pasien::updateOrCreate(['no_hp' => $pasien['no_hp']], $pasien);
+        }
+
+        // Akun petugas dari env, supaya password tidak pernah ada di repo.
+        if (config('antrisehat.admin_email') && config('antrisehat.admin_password')) {
+            User::updateOrCreate(
+                ['email' => config('antrisehat.admin_email')],
+                ['name' => 'Petugas', 'password' => config('antrisehat.admin_password')],
+            );
         }
     }
 }

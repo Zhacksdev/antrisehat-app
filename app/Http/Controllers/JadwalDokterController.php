@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatusJanjiTemu;
 use App\Models\Dokter;
 use App\Models\JadwalDokter;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class JadwalDokterController extends Controller
 {
@@ -60,7 +62,21 @@ class JadwalDokterController extends Controller
 
     public function update(Request $request, JadwalDokter $jadwalDokter)
     {
-        $jadwalDokter->update($this->validated($request));
+        $jadwalDokter->fill($this->validated($request));
+
+        // Janji temu mendatang terikat ke hari & jam sesi ini; mengubahnya membuat janji temu salah hari.
+        $adaJanjiMendatang = $jadwalDokter->janjiTemus()
+            ->where('tanggal', '>=', today()->toDateString())
+            ->whereIn('status', StatusJanjiTemu::aktif())
+            ->exists();
+
+        if ($jadwalDokter->isDirty(['dokter_id', 'hari', 'jam_mulai', 'jam_selesai']) && $adaJanjiMendatang) {
+            throw ValidationException::withMessages([
+                'hari' => 'Jadwal masih punya janji temu mendatang; hari, jam, dan dokter tidak bisa diubah.',
+            ]);
+        }
+
+        $jadwalDokter->save();
 
         if ($request->wantsJson()) {
             return response()->json(['data' => $jadwalDokter->load('dokter')]);
@@ -71,6 +87,11 @@ class JadwalDokterController extends Controller
 
     public function destroy(Request $request, JadwalDokter $jadwalDokter)
     {
+        // FK janji_temus cascade: menghapus jadwal akan ikut menghapus riwayat janji temu pasien.
+        if ($jadwalDokter->janjiTemus()->exists()) {
+            throw ValidationException::withMessages(['hari' => 'Jadwal masih punya janji temu, tidak bisa dihapus.']);
+        }
+
         $jadwalDokter->delete();
 
         if ($request->wantsJson()) {

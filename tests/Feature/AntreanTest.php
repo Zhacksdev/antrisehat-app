@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Enums\StatusAntrean;
 use App\Models\Antrean;
+use App\Models\JadwalDokter;
 use App\Models\Poli;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -59,6 +61,10 @@ class AntreanTest extends TestCase
         $this->postJson('/antrean', ['poli_id' => $poli->id]);
         $this->postJson('/antrean', ['poli_id' => $poli->id]);
 
+        // Panggil hanya untuk petugas yang login.
+        $this->postJson('/antrean/panggil', ['poli_id' => $poli->id])->assertUnauthorized();
+        $this->actingAs(User::factory()->create());
+
         $this->postJson('/antrean/panggil', ['poli_id' => $poli->id])
             ->assertOk()
             ->assertJsonPath('data.nomor', 1)
@@ -81,7 +87,7 @@ class AntreanTest extends TestCase
         $poli = Poli::factory()->create(['nama' => 'Poli Umum', 'kode' => 'U']);
         $this->postJson('/antrean', ['poli_id' => $poli->id]);
         $this->postJson('/antrean', ['poli_id' => $poli->id]);
-        $this->postJson('/antrean/panggil', ['poli_id' => $poli->id]);
+        $this->actingAs(User::factory()->create())->postJson('/antrean/panggil', ['poli_id' => $poli->id]);
 
         $this->getJson('/antrean/berjalan')
             ->assertOk()
@@ -102,5 +108,25 @@ class AntreanTest extends TestCase
 
         $this->assertDatabaseHas('pasiens', ['no_hp' => '0811111111']);
         $this->assertDatabaseHas('antreans', ['poli_id' => $poli->id, 'nomor' => 1]);
+    }
+
+    public function test_antrean_dengan_jadwal_poli_atau_hari_lain_ditolak(): void
+    {
+        // Jadwal factory: hari Senin; travelTo di setUp juga Senin.
+        $jadwal = JadwalDokter::factory()->create();
+        $poliLain = Poli::factory()->create();
+
+        $this->postJson('/antrean', ['poli_id' => $poliLain->id, 'jadwal_dokter_id' => $jadwal->id])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('jadwal_dokter_id');
+
+        $this->travelTo('2026-11-17 08:00:00'); // Selasa
+        $this->postJson('/antrean', ['poli_id' => $jadwal->dokter->poli_id, 'jadwal_dokter_id' => $jadwal->id])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('jadwal_dokter_id');
+
+        $this->travelTo('2026-11-16 08:00:00'); // Senin, poli sesuai
+        $this->postJson('/antrean', ['poli_id' => $jadwal->dokter->poli_id, 'jadwal_dokter_id' => $jadwal->id])
+            ->assertCreated();
     }
 }

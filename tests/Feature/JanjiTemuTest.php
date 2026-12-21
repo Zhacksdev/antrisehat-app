@@ -45,6 +45,18 @@ class JanjiTemuTest extends TestCase
             ->assertJsonPath('data.dokter_id', $this->jadwal->dokter_id);
     }
 
+    public function test_janji_temu_hari_ini_di_jam_yang_sudah_lewat_ditolak(): void
+    {
+        $this->travelTo(self::SENIN.' 09:00:00');
+
+        $this->postJson('/janji-temu', $this->payload(['jam_mulai' => '08:30', 'jam_selesai' => '08:45']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('jam_mulai');
+
+        $this->postJson('/janji-temu', $this->payload(['jam_mulai' => '09:30', 'jam_selesai' => '09:45']))
+            ->assertCreated();
+    }
+
     /** Test #4: janji temu di luar jadwal dokter ditolak. */
     public function test_janji_temu_di_luar_jadwal_dokter_ditolak(): void
     {

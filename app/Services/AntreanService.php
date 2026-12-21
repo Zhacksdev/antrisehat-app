@@ -7,7 +7,9 @@ use App\Models\Antrean;
 use App\Models\JadwalDokter;
 use App\Models\Pasien;
 use App\Models\Poli;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class AntreanService
 {
@@ -28,6 +30,12 @@ class AntreanService
             Poli::query()->whereKey($poli->id)->lockForUpdate()->first();
 
             if ($jadwal !== null) {
+                if ($jadwal->dokter->poli_id !== $poli->id || $jadwal->hari !== Carbon::parse($tanggal)->dayOfWeekIso) {
+                    throw ValidationException::withMessages([
+                        'jadwal_dokter_id' => 'Jadwal dokter tidak sesuai dengan poli atau hari antrean.',
+                    ]);
+                }
+
                 JadwalDokter::query()->whereKey($jadwal->id)->lockForUpdate()->first();
                 $this->kuota->pastikanTersedia($jadwal, $tanggal);
             }

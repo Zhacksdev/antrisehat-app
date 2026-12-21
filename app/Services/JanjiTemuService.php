@@ -72,6 +72,10 @@ class JanjiTemuService
             throw ValidationException::withMessages(['tanggal' => 'Tanggal janji temu tidak boleh di masa lalu.']);
         }
 
+        if ($tanggal === today()->toDateString() && $jamMulai < now()->format('H:i:s')) {
+            throw ValidationException::withMessages(['jam_mulai' => 'Jam janji temu hari ini sudah lewat.']);
+        }
+
         if (Carbon::parse($tanggal)->dayOfWeekIso !== $jadwal->hari) {
             throw ValidationException::withMessages([
                 'tanggal' => "Dokter tidak praktik pada tanggal tersebut (jadwal: {$jadwal->label}).",

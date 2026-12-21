@@ -33,6 +33,13 @@ jobs:
         if: steps.check_files.outputs.files_exists == 'true'
         run: composer validate --no-check-publish && composer install --prefer-dist --no-progress
 
+      # Gerbang kualitas: deploy batal bila ada test yang gagal.
+      - name: Run tests
+        run: cp .env.example .env && php artisan key:generate && php artisan test && rm .env
+
+      # Paket dev (phpunit, dll.) tidak ikut ke produksi.
+      - name: Remove dev dependencies
+        run: composer install --no-dev --optimize-autoloader --prefer-dist --no-progress
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
