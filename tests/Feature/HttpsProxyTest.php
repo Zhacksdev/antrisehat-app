@@ -14,17 +14,21 @@ class HttpsProxyTest extends TestCase
         $this->seed();
 
         // Meniru Azure App Service: request sampai ke app lewat HTTP, dengan header dari front end.
+        // Hanya skema yang dicek; host mengikuti APP_URL (lokal: localhost, CI: localhost:8000).
         $this->get('/', ['X-Forwarded-Proto' => 'https'])
             ->assertOk()
-            ->assertSee('action="https://localhost/antrean"', false)
-            ->assertDontSee('action="http://localhost/antrean"', false);
+            ->assertSee('action="https://', false)
+            ->assertDontSee('action="http://', false);
     }
 
     public function test_tanpa_proxy_tetap_http(): void
     {
         $this->seed();
 
-        $this->get('/')->assertOk()->assertSee('action="http://localhost/antrean"', false);
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('action="http://', false)
+            ->assertDontSee('action="https://', false);
     }
 
     public function test_host_palsu_dari_header_forwarded_diabaikan(): void
