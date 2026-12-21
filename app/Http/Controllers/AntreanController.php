@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatusAntrean;
+use App\Models\Antrean;
 use App\Models\JadwalDokter;
 use App\Models\Pasien;
 use App\Models\Poli;
@@ -41,8 +43,16 @@ class AntreanController extends Controller
             return response()->json(['data' => $antrean->append('kode')], 201);
         }
 
+        $diDepan = Antrean::query()
+            ->where('poli_id', $antrean->poli_id)
+            ->where('tanggal', $antrean->tanggal)
+            ->where('status', StatusAntrean::Menunggu->value)
+            ->where('nomor', '<', $antrean->nomor)
+            ->count();
+
         return redirect()->route('antrean.index')
-            ->with('status', "Nomor antrean Anda: {$antrean->kode} ({$antrean->poli->nama}).");
+            ->with('status', "Nomor antrean Anda: {$antrean->kode} ({$antrean->poli->nama}).")
+            ->with('tiket', ['kode' => $antrean->kode, 'poli' => $antrean->poli->nama, 'di_depan' => $diDepan]);
     }
 
     /** POST /antrean/panggil — panggil antrean berikutnya pada poli. */

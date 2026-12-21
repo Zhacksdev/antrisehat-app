@@ -108,6 +108,13 @@ class AntreanTest extends TestCase
 
         $this->assertDatabaseHas('pasiens', ['no_hp' => '0811111111']);
         $this->assertDatabaseHas('antreans', ['poli_id' => $poli->id, 'nomor' => 1]);
+
+        // Tiket besar tampil setelah redirect, beserta jumlah orang di depan.
+        $this->followingRedirects()
+            ->post('/antrean', ['poli_id' => $poli->id])
+            ->assertSee('Nomor antrean Anda')
+            ->assertSee('G-002')
+            ->assertSee('Ada 1 orang di depan Anda.');
     }
 
     public function test_antrean_dengan_jadwal_poli_atau_hari_lain_ditolak(): void
