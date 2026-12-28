@@ -478,38 +478,67 @@ ke `ANTRISEHAT_RESET_CRON="0 0 * * *"` dan jalankan lagi perintah
 > sedangkan Laravel scheduler bertanggung jawab atas pemrosesan antrean
 > harian. Keduanya merupakan mekanisme yang berbeda.
 
-
 ## ☁️ Azure Deployment — Tugas Besar 2
 
 Pada Tugas Besar 2, AntriSehat dikembangkan lebih lanjut melalui
 deployment pada Microsoft Azure menggunakan pendekatan Infrastructure
-as a Service (IaaS) dan Platform as a Service (PaaS).
+as a Service (IaaS) dan Platform as a Service (PaaS), serta Azure
+Functions untuk implementasi Azure Challenge K05.
 
 ### Azure Subscription & Readiness
 
-| Parameter          | Configuration                      |
-| ------------------ | ---------------------------------- |
-| Subscription       | Azure for Students                 |
+| Parameter | Configuration |
+|---|---|
+| Subscription | Azure for Students |
 | Subscription Owner | Devina Arulyantani Venensia Agustin |
-| Primary Region     | Indonesia Central                  |
-| Available Credit   | $84 (12 Desember 2026)              |
-| Resource Group     | `rg-k05-antrisehat`                 |
-| Monthly Budget     | $10                                |
-| Budget Alerts      | 50% dan 90%                        |
+| Primary Region | Indonesia Central |
+| Initial Credit | $100 |
+| Available Credit | $76 (28 Desember 2026) |
+| Credit Expiration | 24 September 2027 |
+| Resource Group | `rg-k05-antrisehat` |
+| Monthly Budget | $10 |
+| Budget Alerts | 50% dan 90% |
 
-### Deployment Plan
+### Deployment Overview
 
-| Deployment Path | Azure Service | Status |
-| --------------- | ------------- | ------ |
-| IaaS | Azure Virtual Machine + Docker Compose | Planned |
-| PaaS | Azure App Service + MySQL Flexible Server | Planned |
-| Azure Challenge | Azure Functions (Timer Trigger) | Planned |
+| Deployment Path | Azure Service | Configuration | Status |
+|---|---|---|---|
+| IaaS | Azure Virtual Machine + Docker Compose | Ubuntu, Standard B2ats v2 | Provisioned |
+| PaaS | Azure App Service + MySQL Flexible Server | Linux F1 Free, Burstable B1ms | Provisioned |
+| Azure Challenge | Azure Functions (Timer Trigger) | Windows, Y1 Consumption | Provisioned |
+
+Azure Challenge K05 menggunakan Azure Functions untuk menjadwalkan
+pemanggilan endpoint reset antrean harian pada Web App.
+
+Status Provisioned menunjukkan bahwa resource utama telah tersedia
+di Azure. Validasi fungsional dilakukan secara terpisah oleh engineer
+yang bertanggung jawab.
 
 ### Azure Governance
 
 Pengelolaan infrastruktur Azure mencakup konfigurasi resource group,
-resource tagging, IAM, budget alerts, estimasi biaya, dan monitoring
-penggunaan resource.
+resource tagging, IAM, budget alerts, estimasi biaya, registrasi
+resource provider, serta monitoring penggunaan resource.
+
+Berdasarkan hasil pengecekan pada 28 Desember 2026:
+
+| Governance Indicator | Result |
+|---|---|
+| Total Resources | 15 |
+| Tagging Compliance | 100% (15/15 resources) |
+| Contributor Access | Verified |
+| Monthly Budget | $10 |
+| Actual Cost | $2.93 |
+| Forecast Cost | $3.67 |
+| Budget Utilization | 29.3% |
+| Team Activity Log | Verified (4/4 members) |
+
+Seluruh resource telah menggunakan tag `kelompok: K05` dan
+`matakuliah: komputasi-awan`.
+
+Virtual Machine, MySQL Flexible Server, dan Function App dihentikan
+sementara ketika tidak digunakan untuk mengendalikan biaya selama
+periode pengerjaan dan penilaian.
 
 Dokumentasi lengkap: [Azure Governance](docs/azure-governance.md).
 
